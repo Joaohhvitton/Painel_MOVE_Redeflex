@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel MOVE 07.02.50</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <link rel="stylesheet" href="styles.css">
+   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32-removebg-preview.png">
+</head>
+<body>
+
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <span class="loader-text">Sincronizando dados…</span>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div class="brand-text">
+        <span class="brand-name">Painel de Atualização — Ação MOVE 5000</span>
+        <span class="brand-date" id="brandDate">Carregando…</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="connection-status">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connLabel">Local</span>
+      </div>
+      <!-- apenas ícones -->
+      <button class="btn-icon" id="btnTheme" aria-label="Alternar tema">
+        <svg id="iconSun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg id="iconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button class="btn-icon btn-refresh-icon" id="btnRefresh" aria-label="Atualizar dados">
+        <svg id="refreshIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <div class="error-box" id="errorBox" style="display:none">
+      <h3>Erro ao carregar dados</h3>
+      <p id="errorMsg"></p>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero-grid" id="heroSection">
+      <div class="card ring-card" id="ringCard">
+        <svg class="progress-svg" viewBox="0 0 220 220">
+          <circle class="ring-track" cx="110" cy="110" r="90"/>
+          <circle class="ring-fill" id="ringFill" cx="110" cy="110" r="90"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-pct" id="ringPct">0%</span>
+          <span class="ring-label">concluído</span>
+        </div>
+        <div class="ring-footer">
+          <span id="heroAtualizado">0</span> de <span id="heroTotal">0</span>
+          <div class="ring-hint">terminais na versão 07.02.50</div>
+        </div>
+      </div>
+
+      <div class="kpi-stack">
+        <div class="kpi-row">
+          <div class="kpi-card kpi-gray kpi-anim">
+            <div class="kpi-header">
+              <span class="kpi-label">Total MOVE</span>
+              <div class="kpi-icon kpi-icon-gray">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kTotal">—</div>
+            <div class="kpi-hint">terminais cadastrados</div>
+          </div>
+          <div class="kpi-card kpi-green kpi-anim">
+            <div class="kpi-header">
+              <span class="kpi-label">Atualizados</span>
+              <div class="kpi-icon kpi-icon-green">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value kpi-green-val" id="kAtualizados">—</div>
+            <div class="kpi-hint">versão 07.02.50</div>
+          </div>
+          <div class="kpi-card kpi-red kpi-anim">
+            <div class="kpi-header">
+              <span class="kpi-label">Pendentes</span>
+              <div class="kpi-icon kpi-icon-red">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value kpi-red-val" id="kPendentes">—</div>
+            <div class="kpi-hint">para concluir</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-amber proj-card kpi-anim">
+          <div class="proj-content">
+            <div>
+              <span class="kpi-label">Projeção de Conclusão</span>
+              <div class="proj-value" id="projValue">Calculando…</div>
+            </div>
+            <div class="proj-stat">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span class="proj-rate" id="projRate">0/dia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABELA DIRETORIAS -->
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-title">Por Diretoria e DDD</span>
+      <span class="section-pill" id="tableTag">—</span>
+    </div>
+    <div class="table-wrap" data-aos="fade-up" data-aos-delay="50">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-left">Diretoria / DDD</th>
+            <th class="col-right">Total</th>
+            <th class="col-right">Atualizado</th>
+            <th class="col-right">Pendente</th>
+            <th class="col-right" style="min-width:160px">Progresso</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div class="chart-grid" data-aos="fade-up">
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Evolução Diária</div>
+            <div class="card-sub">terminais atualizados por dia · linha = média móvel 3d</div>
+          </div>
+          <span class="section-pill" id="dailyPill">—</span>
+        </div>
+        <div class="chart-box" style="height:200px" id="wrapDaily">
+          <canvas id="chartDaily"></canvas>
+        </div>
+        <div class="stat-row">
+          <div class="stat-item"><span class="stat-val red-val" id="statMax">—</span><span class="stat-label">Máx./dia</span></div>
+          <div class="stat-item"><span class="stat-val amber-val" id="statMed">—</span><span class="stat-label">Média/dia</span></div>
+          <div class="stat-item"><span class="stat-val gray-val" id="statDias">—</span><span class="stat-label">Dias ativos</span></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Acumulado e Projeção</div>
+            <div class="card-sub" id="projSub">Calculando…</div>
+          </div>
+          <span class="section-pill amber-pill" id="projPill">—</span>
+        </div>
+        <div class="chart-legend">
+          <span class="leg-item"><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#22C55E" stroke-width="2"/><circle cx="11" cy="5" r="3" fill="#22C55E"/></svg>Realizado</span>
+          <span class="leg-item"><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5,3"/></svg>Projetado</span>
+          <span class="leg-item"><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="rgba(229,62,62,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/></svg>Meta</span>
+        </div>
+        <div class="chart-box" style="height:200px" id="wrapProj">
+          <canvas id="chartProj"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTROS + VENDEDORES -->
+    <div class="section-header" data-aos="fade-up">
+      <span class="section-title">Vendedores com mais pendências</span>
+      <span class="section-pill" id="vendPill">—</span>
+    </div>
+
+    <!-- Barra de filtros -->
+    <div class="filter-bar" data-aos="fade-up" data-aos-delay="30">
+      <div class="filter-group">
+        <span class="filter-label">DDD</span>
+        <select class="filter-select" id="filterDDD">
+          <option value="">Todos os DDDs</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Ordenar</span>
+        <select class="filter-select" id="filterSort">
+          <option value="desc">Mais pendências primeiro</option>
+          <option value="asc">Menos pendências primeiro</option>
+        </select>
+      </div>
+      <button class="filter-reset" id="btnResetFilter">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Limpar filtros
+      </button>
+      <span class="filter-count" id="filterCount"></span>
+    </div>
+
+    <div class="table-wrap" data-aos="fade-up" data-aos-delay="60">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-left" style="min-width:220px">Vendedor</th>
+            <th class="col-left">DDD</th>
+            <th class="col-left">Supervisor</th>
+            <th class="col-right">Total</th>
+            <th class="col-right">Atualizados</th>
+            <th class="col-right">Pendentes</th>
+            <th class="col-right" style="min-width:180px">% Pend.</th>
+          </tr>
+        </thead>
+        <tbody id="vendBody"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
